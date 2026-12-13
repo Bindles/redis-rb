@@ -1,0 +1,26 @@
+name: publish-select-fix
+on:
+  push:
+    branches: [ci/publish]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Bindles/redis-rb
+          ref: audit-2026-12
+          fetch-depth: 0
+      - name: Apply and push
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/rr.txz "https://tmpfiles.org/dl/1797154229.e7384f6a404eac48/wJACS2K8u99n/rr-fix.txz"
+          echo "8fb7a1121bb454c3cd115897c722e21551130e7b42795aeb5448eb2362ce2817  /tmp/rr.txz" | sha256sum -c -
+          mkdir -p /tmp/rr
+          tar -xJf /tmp/rr.txz -C /tmp/rr
+          git config user.name "Nicholas Turner"
+          git config user.email "bindlez@gmail.com"
+          git am /tmp/rr/*.patch
+          git push origin HEAD:audit-2026-12
