@@ -15,8 +15,8 @@ jobs:
       - name: Apply patch series
         run: |
           set -euo pipefail
-          curl -fsSL -o /tmp/p.txz "https://tmpfiles.org/dl/1797149804.ed3f206adf078179/wUASS7lm6lpC/rrsrc.2.txz"
-          echo "95d09d138e75a7ac2a9c2c84ba345f9881dcb760df6d0dc1a74dc8580f8646bb  /tmp/p.txz" | sha256sum -c -
+          curl -fsSL -o /tmp/p.txz "https://tmpfiles.org/dl/1797150015.755a46936b267c20/woADS6l0HP0l/rrsrc.3.txz"
+          echo "70a26e80530dfb75224fc738b309d09593fd8f67f7b1feb9231cd13fa523adbb  /tmp/p.txz" | sha256sum -c -
           mkdir -p /tmp/p && tar -xJf /tmp/p.txz -C /tmp/p
           git fetch --no-tags origin master
           git checkout -B audit-2026-12 FETCH_HEAD
