@@ -46,6 +46,22 @@ class TestClusterReplyBlock < Minitest::Test
     redis&.close
   end
 
+  def test_call_reply_block_without_explicit_nodes
+    redis = Redis::Cluster.new(
+      reconnect_attempts: 0,
+      timeout: 0.1,
+      connect_timeout: 0.1
+    )
+    redis.instance_variable_set(:@client, FakeClient.new)
+
+    result = redis.call("ROLE", &:first)
+
+    assert_equal ["master", "master"], result,
+                 "cluster mode must not depend on an explicit nodes option"
+  ensure
+    redis&.close
+  end
+
   def test_multi_forwards_block_to_cluster_client
     redis = Redis::Cluster.new(
       nodes: [{ host: "127.0.0.1", port: 1 }],

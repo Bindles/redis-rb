@@ -248,6 +248,10 @@ class Redis
 
     private
 
+    def cluster_client?
+      true
+    end
+
     # Routing overrides handed to redis-cluster-client for commands whose server tips it does
     # not act on; see #waitaof. Caller-supplied `command_routings` are merged on top and win.
     DEFAULT_COMMAND_ROUTINGS = {

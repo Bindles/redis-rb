@@ -509,6 +509,7 @@ class Redis
   end
 
   def send_command(command, &block)
+    command = PipelinedConnection.normalize_command(command)
     synchronize do |client|
       if cluster_client?
         client.call_v(command, &block)
@@ -529,6 +530,7 @@ class Redis
   end
 
   def send_blocking_command(command, timeout, &block)
+    command = PipelinedConnection.normalize_command(command)
     synchronize do |client|
       if cluster_client?
         client.blocking_call_v(timeout, command, &block)

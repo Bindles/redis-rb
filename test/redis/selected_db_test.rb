@@ -100,6 +100,27 @@ class TestSelectedDb < Minitest::Test
     redis&.close
   end
 
+  def test_selected_db_tracks_array_form_raw_select_commands
+    redis = _new_client(reconnect_attempts: 0)
+    redis.call(["SELECT", 1])
+    assert_equal 1, redis.selected_db,
+                 "array-form raw SELECT must match the command sent by redis-client"
+
+    redis.pipelined { |pipeline| pipeline.call([:SELECT, 2]) }
+    assert_equal 2, redis.selected_db
+
+    redis.multi { |transaction| transaction.call(["select", 3]) }
+    assert_equal 3, redis.selected_db
+
+    redis.pipelined do |pipeline|
+      pipeline.multi { |transaction| transaction.call(["SELECT", 4]) }
+    end
+    assert_equal 4, redis.selected_db
+    assert_equal 4, redis.dup.selected_db
+  ensure
+    redis&.close
+  end
+
   def test_selected_db_follows_raw_select_calls_in_a_pipeline_and_transaction
     redis = _new_client(reconnect_attempts: 0)
     redis.pipelined { |pipeline| pipeline.call("SELECT", 14) }

@@ -4,7 +4,14 @@ require "delegate"
 
 class Redis
   class PipelinedConnection
+    def self.normalize_command(command)
+      return command unless command.is_a?(Array)
+
+      command.flat_map { |element| element.is_a?(Hash) ? element.flatten : element }
+    end
+
     def self.snapshot_command(command)
+      command = normalize_command(command)
       return command unless command.is_a?(Array)
 
       command.map { |argument| snapshot_argument(argument) }
